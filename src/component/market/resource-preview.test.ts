@@ -51,3 +51,47 @@ describe('resource-preview.vue', () => {
 		expect(mountPreview(undefined).find('.stats').exists()).toBe(false)
 	})
 })
+
+describe('resource-preview.vue — obtention', () => {
+	const MESSAGES = { main: {
+		owned_quantity: 'Quantité possédée',
+		obtention: 'Moyen d\'obtention', obtention_fights: 'Combats', obtention_context: 'Contexte',
+		obtention_maps: 'Terrains', obtention_season: 'Saison', obtention_all: 'Tous',
+		obtention_all_but_boss: 'Tous sauf boss', obtention_boss: 'Boss',
+		obtention_per_kill: 'une chance par poireau tué',
+		garden: 'Potager', tournament: 'Tournoi', team: 'Équipe', battle_royale: 'Battle Royale',
+		map_factory: 'Usine', map_desert: 'Désert', map_forest: 'Forêt', map_glacier: 'Glacier',
+		map_beach: 'Plage', map_temple: 'Temple', season_name_christmas: 'Noël',
+	} }
+	const RESOURCE = 7
+	const mountResource = (name: string) => mountComponent(ResourcePreview,
+		{ props: { resource: { id: 1, type: RESOURCE, name: 'resource_' + name } } },
+		{ messages: MESSAGES, locale: 'fr' })
+
+	beforeEach(() => {
+		session.farmer = null
+	})
+
+	// Shown to visitors too: where a resource drops does not depend on an inventory.
+	it('dit où tombe une ressource du potager, même déconnecté', () => {
+		const text = mountResource('nut').text()
+		expect(text).toContain('Moyen d\'obtention')
+		expect(text).toContain('Combats : Tous sauf boss')
+		expect(text).toContain('Contexte : Potager')
+		expect(text).toContain('Terrains : Usine')
+		expect(text).not.toContain('Saison')
+	})
+
+	it('tait les lignes valant « tous », mais dit la saison et le butin par poireau tué', () => {
+		const holly = mountResource('frosted_holly').text()
+		expect(holly).toContain('Combats : Équipe')
+		expect(holly).toContain('Saison : Noël')
+		expect(holly).not.toContain('Contexte')
+		expect(holly).not.toContain('Terrains')
+		expect(mountResource('leek_juice').text()).toContain('Combats : Tous sauf boss, une chance par poireau tué')
+	})
+
+	it('ne dit rien d\'une ressource que l\'encyclopédie ne documente pas', () => {
+		expect(mountResource('scarab').text()).not.toContain('Moyen d\'obtention')
+	})
+})

@@ -6,10 +6,13 @@
 			{{ $t('main.owned_quantity') }} : <b>{{ LeekWars.formatNumber(owned) }}</b>
 		</div>
 	</div>
+	<!-- Shown to visitors too: where a resource drops does not depend on an inventory. -->
+	<resource-obtention :resource="resource" />
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import ResourceObtention from '@/component/market/resource-obtention.vue'
 import type { ItemTemplate } from '@/model/item'
 import { LeekWars } from '@/model/leekwars'
 import { store } from '@/model/store'
